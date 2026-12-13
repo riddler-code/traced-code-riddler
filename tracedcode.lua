@@ -1,11 +1,11 @@
 --[[
-    SAINT CODE-REDEEMER — Complete Merged Script
+    SAINT CODE-REDEEMER — Falling Snow Background & Soft Rounded UI
 ]]
 
 local ReplicatedStorage, UserInputService, localPlayer, playerGui, net, RunService, localPlayerRef, playerGuiRef, keyboardEnabled, isTouchOnly
 local getUiScale, currentScale, spamInterval, wordMode, confirmDelay, isListening, autoRedeem, autoType, manualMode
 local isSpamming, spamThread, spamCount, wordTarget, listenKey, redeemKey, rebindingTarget, capturedWords, lastCapturedText, notifyRemote
-local usingFallbackNet, autoListen, spamOnListen, showKeybinds, ignoreSystem, handleIncomingMessage, openAutoBuy, cleanupAutoBuy, stripRichText, trimString
+local usingFallbackNet, autoListen, spamOnListen, showKeybinds, ignoreSystem, handleIncomingMessage, stripRichText, trimString
 local copyToClipboard, extractWords, extractSingleCode, extractTriggeredCode, findNotifyRemote, fillCodeBox, submitCode, eventBlocker, theme, fontMedium
 local fontBold, fontBlack, createInstance, addCorner, addStroke, tweenObj, createLabel, createWindow, createSecondaryBtn, createPrimaryBtn
 local ScreenGui, Main, statusDot, statusLabel, countLabel, perfLabel, testInput, sendBtn, startBtn, logContainer
@@ -453,24 +453,25 @@ do
 	end
 
 	-- ========================================================================
-	-- 2. THEME & UI BUILDERS (DARK & GOLD PALETTE)
+	-- 2. THEME & SOFT ROUNDED UI BUILDERS
 	-- ========================================================================
 	theme = {
-		bg = Color3.fromRGB(14, 14, 16),
-		headerTop = Color3.fromRGB(38, 30, 16),
-		headerBot = Color3.fromRGB(16, 16, 18),
-		panel = Color3.fromRGB(22, 22, 25),
-		panel2 = Color3.fromRGB(30, 30, 34),
-		line = Color3.fromRGB(42, 42, 46),
-		gold = Color3.fromRGB(220, 170, 45),
-		goldDark = Color3.fromRGB(175, 130, 30),
-		goldHi = Color3.fromRGB(245, 195, 65),
-		txt = Color3.fromRGB(240, 240, 242),
-		sub = Color3.fromRGB(140, 140, 148),
+		bg = Color3.fromRGB(14, 14, 17),
+		headerTop = Color3.fromRGB(44, 34, 16),
+		headerBot = Color3.fromRGB(16, 16, 19),
+		panel = Color3.fromRGB(23, 23, 27),
+		panel2 = Color3.fromRGB(32, 32, 37),
+		line = Color3.fromRGB(48, 48, 54),
+		gold = Color3.fromRGB(224, 174, 48),
+		goldDark = Color3.fromRGB(178, 132, 30),
+		goldHi = Color3.fromRGB(248, 198, 68),
+		txt = Color3.fromRGB(242, 242, 245),
+		sub = Color3.fromRGB(148, 148, 156),
 		on = Color3.fromRGB(52, 200, 92),
 		off = Color3.fromRGB(215, 65, 65),
-		input = Color3.fromRGB(26, 26, 30),
-		logBg = Color3.fromRGB(10, 10, 12),
+		input = Color3.fromRGB(27, 27, 32),
+		logBg = Color3.fromRGB(11, 11, 14),
+		snow = Color3.fromRGB(245, 248, 255),
 	}
 	fontMedium = Enum.Font.GothamMedium
 	fontBold = Enum.Font.GothamBold
@@ -485,10 +486,10 @@ do
 		return inst
 	end
 	addCorner = function(inst, r)
-		createInstance("UICorner", { CornerRadius = UDim.new(0, r or 6) }, inst)
+		createInstance("UICorner", { CornerRadius = UDim.new(0, r or 8) }, inst)
 	end
 	addStroke = function(inst, col, thick, trans)
-		return createInstance("UIStroke", { Color = col or theme.line, Thickness = thick or 1, Transparency = trans or 0 }, inst)
+		return createInstance("UIStroke", { Color = col or theme.line, Thickness = thick or 1, Transparency = trans or 0.35 }, inst)
 	end
 	tweenObj = function(inst, dur, props, style)
 		TweenService:Create(inst, TweenInfo.new(dur, style or Enum.EasingStyle.Quad), props):Play()
@@ -502,6 +503,57 @@ do
 			TextColor3 = col or theme.txt,
 			TextXAlignment = align or Enum.TextXAlignment.Left,
 		}, parent)
+	end
+
+	-- Falling Snow Background Effect inside UI
+	local function attachSnowBackground(container, flakeCount, zIdx)
+		local snowLayer = createInstance("Frame", {
+			Name = "SnowBackground",
+			Size = UDim2.new(1, 0, 1, 0),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = zIdx or 0,
+			ClipsDescendants = true,
+		}, container)
+
+		local flakes = {}
+		for i = 1, (flakeCount or 28) do
+			local sz = math.random(2, 5)
+			local flake = createInstance("Frame", {
+				Size = UDim2.fromOffset(sz, sz),
+				Position = UDim2.new(math.random(), 0, math.random(), 0),
+				BackgroundColor3 = theme.snow,
+				BackgroundTransparency = math.random(35, 75) / 100,
+				BorderSizePixel = 0,
+				ZIndex = zIdx or 0,
+			}, snowLayer)
+			addCorner(flake, sz)
+			flakes[#flakes + 1] = {
+				obj = flake,
+				x = math.random(),
+				y = math.random(),
+				speedY = math.random(35, 95) / 1000,
+				driftAmp = math.random(6, 22) / 1000,
+				driftFreq = math.random(12, 35) / 10,
+				phase = math.random() * math.pi * 2,
+			}
+		end
+
+		local elapsed = 0
+		local conn = RunService.RenderStepped:Connect(function(dt)
+			if not container.Parent then return end
+			elapsed += dt
+			for _, f in ipairs(flakes) do
+				f.y += f.speedY * dt
+				if f.y > 1.05 then
+					f.y = -0.05
+					f.x = math.random()
+				end
+				local sway = math.sin(elapsed * f.driftFreq + f.phase) * f.driftAmp
+				f.obj.Position = UDim2.fromScale(math.clamp(f.x + sway, -0.02, 1.02), f.y)
+			end
+		end)
+		return snowLayer, conn
 	end
 
 	local function makeDraggable(dragHandle, targetFrame)
@@ -535,19 +587,24 @@ do
 			Active = true,
 			ClipsDescendants = true,
 		})
-		addCorner(win, 10)
-		addStroke(win, theme.line, 1, 0.2)
+		addCorner(win, 14)
+		addStroke(win, theme.line, 1, 0.25)
+		attachSnowBackground(win, 14, 0)
 		if isTouchOnly then
 			createInstance("UIScale", { Name = "WinScale", Scale = currentScale }, win)
 		end
 		local topBar = createInstance("Frame", {
-			Size = UDim2.new(1, 0, 0, 38),
+			Size = UDim2.new(1, 0, 0, 40),
 			BackgroundColor3 = theme.panel,
+			BackgroundTransparency = 0.15,
 			BorderSizePixel = 0,
+			ZIndex = 2,
 		}, win)
+		addCorner(topBar, 12)
 		local titleLbl = createLabel(titleText, 13, theme.gold, fontBlack, Enum.TextXAlignment.Left, topBar)
 		titleLbl.Size = UDim2.new(1, -60, 1, 0)
-		titleLbl.Position = UDim2.fromOffset(12, 0)
+		titleLbl.Position = UDim2.fromOffset(14, 0)
+		titleLbl.ZIndex = 3
 		makeDraggable(topBar, win)
 		return win, topBar, titleLbl
 	end
@@ -561,9 +618,10 @@ do
 			TextColor3 = theme.txt,
 			AutoButtonColor = false,
 			BorderSizePixel = 0,
+			ZIndex = 3,
 		}, parent)
-		addCorner(btn, 5)
-		addStroke(btn, theme.line, 1, 0.3)
+		addCorner(btn, 7)
+		addStroke(btn, theme.line, 1, 0.35)
 		return btn
 	end
 
@@ -573,11 +631,12 @@ do
 			Text = text,
 			Font = fontBlack,
 			TextSize = 13,
-			TextColor3 = Color3.fromRGB(15, 15, 15),
+			TextColor3 = Color3.fromRGB(16, 16, 18),
 			AutoButtonColor = false,
 			BorderSizePixel = 0,
+			ZIndex = 3,
 		}, parent)
-		addCorner(btn, 6)
+		addCorner(btn, 8)
 		createInstance("UIGradient", {
 			Color = ColorSequence.new(theme.goldHi, theme.goldDark),
 			Rotation = 90,
@@ -598,131 +657,144 @@ do
 	}, hui)
 
 	-- ========================================================================
-	-- 3. MAIN WINDOW ("Saint Code-Redeemer")
+	-- 3. MAIN WINDOW ("Saint Code-Redeemer" — Video & Image Style)
 	-- ========================================================================
-	mainExpandedHeight = 530
+	mainExpandedHeight = 532
 	Main = createInstance("Frame", {
 		Name = "Main",
-		Size = UDim2.fromOffset(330, mainExpandedHeight),
-		Position = UDim2.new(1, -350, 0.5, -265),
+		Size = UDim2.fromOffset(332, mainExpandedHeight),
+		Position = UDim2.new(1, -352, 0.5, -266),
 		BackgroundColor3 = theme.bg,
 		BorderSizePixel = 0,
 		Active = true,
 		ClipsDescendants = true,
 	}, ScreenGui)
-	addCorner(Main, 10)
-	addStroke(Main, theme.line, 1.2, 0.2)
+	addCorner(Main, 14)
+	addStroke(Main, theme.line, 1.2, 0.25)
+	attachSnowBackground(Main, 30, 0)
+
 	if isTouchOnly then
 		createInstance("UIScale", { Name = "WinScale", Scale = currentScale }, Main)
-		Main.Position = UDim2.new(1, -math.floor(330 * currentScale) - 8, 0.5, -math.floor(mainExpandedHeight * currentScale / 2))
+		Main.Position = UDim2.new(1, -math.floor(332 * currentScale) - 8, 0.5, -math.floor(mainExpandedHeight * currentScale / 2))
 	end
 
-	-- Header Banner
+	-- Header Banner (Saint Code-Redeemer + discord.gg/sainthub)
 	local header = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 68),
+		Size = UDim2.new(1, -12, 0, 66),
+		Position = UDim2.fromOffset(6, 6),
 		BackgroundColor3 = theme.headerTop,
 		BorderSizePixel = 0,
+		ZIndex = 2,
 	}, Main)
+	addCorner(header, 11)
+	addStroke(header, theme.goldDark, 1, 0.65)
 	createInstance("UIGradient", {
 		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(48, 38, 18)),
-			ColorSequenceKeypoint.new(0.7, Color3.fromRGB(24, 21, 18)),
-			ColorSequenceKeypoint.new(1, theme.bg),
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(58, 44, 18)),
+			ColorSequenceKeypoint.new(0.65, Color3.fromRGB(26, 22, 16)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(16, 16, 19)),
 		}),
-		Rotation = 115,
+		Rotation = 120,
 	}, header)
 
 	local mainTitle = createLabel("Saint Code-Redeemer", 16, theme.gold, fontBlack, Enum.TextXAlignment.Left, header)
 	mainTitle.Size = UDim2.new(1, -85, 0, 22)
-	mainTitle.Position = UDim2.fromOffset(14, 14)
+	mainTitle.Position = UDim2.fromOffset(12, 12)
+	mainTitle.ZIndex = 3
 
 	local subTitle = createLabel("discord.gg/sainthub", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, header)
 	subTitle.Size = UDim2.new(1, -85, 0, 16)
-	subTitle.Position = UDim2.fromOffset(14, 38)
+	subTitle.Position = UDim2.fromOffset(12, 36)
+	subTitle.ZIndex = 3
 
 	local gearBtn = createInstance("TextButton", {
 		Size = UDim2.fromOffset(24, 24),
-		Position = UDim2.new(1, -56, 0, 14),
+		Position = UDim2.new(1, -54, 0, 12),
 		BackgroundTransparency = 1,
 		Text = "⚙",
 		Font = fontBold,
 		TextSize = 15,
 		TextColor3 = theme.sub,
+		ZIndex = 3,
 	}, header)
 
 	local minBtn = createInstance("TextButton", {
 		Size = UDim2.fromOffset(24, 24),
-		Position = UDim2.new(1, -30, 0, 14),
+		Position = UDim2.new(1, -28, 0, 12),
 		BackgroundTransparency = 1,
 		Text = "-",
 		Font = fontBlack,
 		TextSize = 18,
 		TextColor3 = theme.txt,
+		ZIndex = 3,
 	}, header)
 
 	isMinimized = false
 	minBtn.MouseButton1Click:Connect(function()
 		isMinimized = not isMinimized
 		minBtn.Text = isMinimized and "+" or "-"
-		tweenObj(Main, 0.22, { Size = UDim2.fromOffset(330, isMinimized and 68 or mainExpandedHeight) })
+		tweenObj(Main, 0.22, { Size = UDim2.fromOffset(332, isMinimized and 78 or mainExpandedHeight) })
 	end)
 	makeDraggable(header, Main)
 
-	createInstance("Frame", {
-		Size = UDim2.new(1, -24, 0, 1),
-		Position = UDim2.fromOffset(12, 68),
-		BackgroundColor3 = theme.line,
-		BorderSizePixel = 0,
-	}, Main)
-
 	-- Body Container
 	local body = createInstance("Frame", {
-		Size = UDim2.new(1, -24, 1, -76),
-		Position = UDim2.fromOffset(12, 74),
+		Size = UDim2.new(1, -24, 1, -82),
+		Position = UDim2.fromOffset(12, 78),
 		BackgroundTransparency = 1,
+		ZIndex = 2,
 	}, Main)
 	createInstance("UIListLayout", {
 		Padding = UDim.new(0, 7),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, body)
 
-	-- Row 1: Status Bar
+	-- Row 1: Status Bar (● IDLE + 0/4)
 	local statusRow = createInstance("Frame", {
 		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		LayoutOrder = 1,
+		ZIndex = 2,
 	}, body)
 	statusDot = createInstance("Frame", {
 		Size = UDim2.fromOffset(8, 8),
 		Position = UDim2.new(0, 2, 0.5, -4),
 		BackgroundColor3 = theme.sub,
 		BorderSizePixel = 0,
+		ZIndex = 3,
 	}, statusRow)
-	addCorner(statusDot, 4)
+	addCorner(statusDot, 99)
 
 	statusLabel = createLabel("IDLE", 11, theme.sub, fontBlack, Enum.TextXAlignment.Left, statusRow)
 	statusLabel.Size = UDim2.new(1, -55, 1, 0)
 	statusLabel.Position = UDim2.fromOffset(16, 0)
+	statusLabel.ZIndex = 3
 
 	countLabel = createLabel("0/" .. tostring(wordTarget), 11, theme.sub, fontBold, Enum.TextXAlignment.Right, statusRow)
 	countLabel.Size = UDim2.fromOffset(45, 22)
 	countLabel.Position = UDim2.new(1, -47, 0, 0)
+	countLabel.ZIndex = 3
 
 	-- Row 2: Ping / FPS Box
 	local pingBox = createInstance("Frame", {
 		Size = UDim2.new(1, 0, 0, 28),
 		BackgroundColor3 = theme.panel,
+		BackgroundTransparency = 0.12,
 		BorderSizePixel = 0,
 		LayoutOrder = 2,
+		ZIndex = 2,
 	}, body)
-	addCorner(pingBox, 6)
+	addCorner(pingBox, 8)
+	addStroke(pingBox, theme.line, 1, 0.55)
 	local pLeft = createLabel("Ping:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, pingBox)
 	pLeft.Size = UDim2.new(0.4, 0, 1, 0)
 	pLeft.Position = UDim2.fromOffset(10, 0)
+	pLeft.ZIndex = 3
 
-	perfLabel = createLabel("60 fps • 30 ms", 11, theme.gold, fontBold, Enum.TextXAlignment.Right, pingBox)
+	perfLabel = createLabel("62 fps • 31 ms", 11, theme.gold, fontBold, Enum.TextXAlignment.Right, pingBox)
 	perfLabel.Size = UDim2.new(0.6, -12, 1, 0)
 	perfLabel.Position = UDim2.new(0.4, 0, 0, 0)
+	perfLabel.ZIndex = 3
 
 	task.spawn(function()
 		local frames = 0
@@ -747,7 +819,7 @@ do
 
 	local function createPillToggle(parent, pos, initialState, onToggle)
 		local btn = createInstance("TextButton", {
-			Size = UDim2.fromOffset(46, 20),
+			Size = UDim2.fromOffset(48, 20),
 			Position = pos,
 			BackgroundColor3 = initialState and theme.on or theme.off,
 			Text = initialState and "ON" or "OFF",
@@ -756,8 +828,9 @@ do
 			TextColor3 = Color3.fromRGB(255, 255, 255),
 			AutoButtonColor = false,
 			BorderSizePixel = 0,
+			ZIndex = 3,
 		}, parent)
-		addCorner(btn, 4)
+		addCorner(btn, 6)
 		local state = initialState
 		local function refresh(newState)
 			state = newState
@@ -776,18 +849,21 @@ do
 		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
 		LayoutOrder = 3,
+		ZIndex = 2,
 	}, body)
 	local l1 = createLabel("Auto Redeem:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow1)
 	l1.Size = UDim2.new(0, 82, 1, 0)
-	createPillToggle(gridRow1, UDim2.new(0, 86, 0.5, -10), autoRedeem, function(v)
+	l1.ZIndex = 3
+	createPillToggle(gridRow1, UDim2.new(0, 84, 0.5, -10), autoRedeem, function(v)
 		autoRedeem = v
 		_G.__RdmCfgSet("autoRedeem", v)
 	end)
 
 	local l2 = createLabel("Auto Listen:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow1)
-	l2.Size = UDim2.new(0, 85, 1, 0)
+	l2.Size = UDim2.new(0, 82, 1, 0)
 	l2.Position = UDim2.new(0, 146, 0, 0)
-	createPillToggle(gridRow1, UDim2.new(1, -46, 0.5, -10), autoListen, function(v)
+	l2.ZIndex = 3
+	createPillToggle(gridRow1, UDim2.new(1, -48, 0.5, -10), autoListen, function(v)
 		autoListen = v
 		_G.__RdmCfgSet("autoListen", v)
 	end)
@@ -797,19 +873,22 @@ do
 		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
 		LayoutOrder = 4,
+		ZIndex = 2,
 	}, body)
 	local l3 = createLabel("Keybind:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow2)
 	l3.Size = UDim2.new(0, 56, 1, 0)
+	l3.ZIndex = 3
 
 	local keyBindBtn = createInstance("TextButton", {
-		Size = UDim2.fromOffset(62, 20),
-		Position = UDim2.new(0, 62, 0.5, -10),
+		Size = UDim2.fromOffset(64, 20),
+		Position = UDim2.new(0, 60, 0.5, -10),
 		BackgroundTransparency = 1,
 		Text = "Key: " .. (listenKey and listenKey.Name or "-"),
 		Font = fontBlack,
 		TextSize = 11,
 		TextColor3 = theme.txt,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 3,
 	}, gridRow2)
 	keyBindBtn.MouseButton1Click:Connect(function()
 		rebindingTarget = "listen"
@@ -818,9 +897,10 @@ do
 	end)
 
 	local l4 = createLabel("Auto Type:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow2)
-	l4.Size = UDim2.new(0, 85, 1, 0)
+	l4.Size = UDim2.new(0, 82, 1, 0)
 	l4.Position = UDim2.new(0, 146, 0, 0)
-	createPillToggle(gridRow2, UDim2.new(1, -46, 0.5, -10), autoType, function(v)
+	l4.ZIndex = 3
+	createPillToggle(gridRow2, UDim2.new(1, -48, 0.5, -10), autoType, function(v)
 		autoType = v
 		_G.__RdmCfgSet("autoType", v)
 	end)
@@ -830,9 +910,11 @@ do
 		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
 		LayoutOrder = 5,
+		ZIndex = 2,
 	}, body)
 	local l5 = createLabel("Submit After:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow3)
 	l5.Size = UDim2.new(0, 76, 1, 0)
+	l5.ZIndex = 3
 
 	local minusBtn = createInstance("TextButton", {
 		Size = UDim2.fromOffset(18, 20),
@@ -842,11 +924,13 @@ do
 		Font = fontBlack,
 		TextSize = 13,
 		TextColor3 = theme.sub,
+		ZIndex = 3,
 	}, gridRow3)
 
 	local wordValLbl = createLabel(tostring(wordTarget), 11, theme.txt, fontBlack, Enum.TextXAlignment.Center, gridRow3)
 	wordValLbl.Size = UDim2.fromOffset(18, 20)
 	wordValLbl.Position = UDim2.new(0, 96, 0.5, -10)
+	wordValLbl.ZIndex = 3
 
 	local plusBtn = createInstance("TextButton", {
 		Size = UDim2.fromOffset(18, 20),
@@ -856,6 +940,7 @@ do
 		Font = fontBlack,
 		TextSize = 13,
 		TextColor3 = theme.sub,
+		ZIndex = 3,
 	}, gridRow3)
 
 	local function setWordTarget(n)
@@ -868,27 +953,31 @@ do
 	plusBtn.MouseButton1Click:Connect(function() setWordTarget(wordTarget + 1) end)
 
 	local l6 = createLabel("Manual Mode:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow3)
-	l6.Size = UDim2.new(0, 85, 1, 0)
+	l6.Size = UDim2.new(0, 82, 1, 0)
 	l6.Position = UDim2.new(0, 146, 0, 0)
-	createPillToggle(gridRow3, UDim2.new(1, -46, 0.5, -10), manualMode, function(v)
+	l6.ZIndex = 3
+	createPillToggle(gridRow3, UDim2.new(1, -48, 0.5, -10), manualMode, function(v)
 		manualMode = v
 		capturedWords = {}
 		_G.__RdmCfgSet("manual", v)
 	end)
 
-	-- Row 6: Code / Test Input + SEND Button
+	-- Row 6: Test / Code Input + SEND Button
 	local testRow = createInstance("Frame", {
 		Size = UDim2.new(1, 0, 0, 30),
 		BackgroundTransparency = 1,
 		LayoutOrder = 6,
+		ZIndex = 2,
 	}, body)
-	local testLbl = createLabel("Code:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, testRow)
-	testLbl.Size = UDim2.new(0, 38, 1, 0)
+	local testLbl = createLabel("Test:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, testRow)
+	testLbl.Size = UDim2.new(0, 36, 1, 0)
+	testLbl.ZIndex = 3
 
 	testInput = createInstance("TextBox", {
-		Size = UDim2.new(1, -112, 1, 0),
-		Position = UDim2.fromOffset(40, 0),
+		Size = UDim2.new(1, -110, 1, 0),
+		Position = UDim2.fromOffset(38, 0),
 		BackgroundColor3 = theme.input,
+		BackgroundTransparency = 0.1,
 		Text = "",
 		PlaceholderText = "type code or test message...",
 		PlaceholderColor3 = theme.sub,
@@ -898,8 +987,10 @@ do
 		ClearTextOnFocus = false,
 		BorderSizePixel = 0,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 3,
 	}, testRow)
-	addCorner(testInput, 5)
+	addCorner(testInput, 7)
+	addStroke(testInput, theme.line, 1, 0.5)
 	createInstance("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, testInput)
 
 	sendBtn = createPrimaryBtn("SEND", testRow)
@@ -912,10 +1003,12 @@ do
 		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
 		LayoutOrder = 7,
+		ZIndex = 2,
 	}, body)
 	local l7 = createLabel("Spam on Listen:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow4)
 	l7.Size = UDim2.new(1, -55, 1, 0)
-	createPillToggle(gridRow4, UDim2.new(1, -46, 0.5, -10), spamOnListen, function(v)
+	l7.ZIndex = 3
+	createPillToggle(gridRow4, UDim2.new(1, -48, 0.5, -10), spamOnListen, function(v)
 		spamOnListen = v
 		_G.__RdmCfgSet("spamOnListen", v)
 	end)
@@ -925,10 +1018,12 @@ do
 		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
 		LayoutOrder = 8,
+		ZIndex = 2,
 	}, body)
 	local l8 = createLabel("Block Game Events:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow5)
 	l8.Size = UDim2.new(1, -55, 1, 0)
-	createPillToggle(gridRow5, UDim2.new(1, -46, 0.5, -10), false, function(v)
+	l8.ZIndex = 3
+	createPillToggle(gridRow5, UDim2.new(1, -48, 0.5, -10), false, function(v)
 		if not eventBlocker.ready then
 			updateLog("events: " .. tostring(eventBlocker.why), theme.off)
 			return
@@ -952,15 +1047,18 @@ do
 	local logBox = createInstance("Frame", {
 		Size = UDim2.new(1, 0, 0, 128),
 		BackgroundColor3 = theme.logBg,
+		BackgroundTransparency = 0.15,
 		BorderSizePixel = 0,
 		LayoutOrder = 10,
+		ZIndex = 2,
 	}, body)
-	addCorner(logBox, 6)
-	addStroke(logBox, theme.line, 1, 0.4)
+	addCorner(logBox, 9)
+	addStroke(logBox, theme.line, 1, 0.45)
 
 	local logHeader = createLabel("LOG", 9, theme.gold, fontBlack, Enum.TextXAlignment.Left, logBox)
 	logHeader.Size = UDim2.new(1, -16, 0, 14)
 	logHeader.Position = UDim2.fromOffset(10, 6)
+	logHeader.ZIndex = 3
 
 	logContainer = createInstance("ScrollingFrame", {
 		Size = UDim2.new(1, -16, 1, -24),
@@ -971,6 +1069,7 @@ do
 		ScrollBarImageColor3 = theme.gold,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ZIndex = 3,
 	}, logBox)
 	createInstance("UIListLayout", {
 		Padding = UDim.new(0, 3),
@@ -984,6 +1083,7 @@ do
 		entry.AutomaticSize = Enum.AutomaticSize.Y
 		entry.TextWrapped = true
 		entry.LayoutOrder = #logEntries + 1
+		entry.ZIndex = 4
 		logEntries[#logEntries + 1] = entry
 		if #logEntries > 40 then
 			local oldest = table.remove(logEntries, 1)
@@ -1010,21 +1110,22 @@ do
 	-- 4. EXTRA TOOLS & SETTINGS WINDOW
 	-- ========================================================================
 	local topBar
-	SettingsWin, topBar = createWindow("Settings", 280, 260, "EXTRA TOOLS & SETTINGS")
+	SettingsWin, topBar = createWindow("Settings", 282, 264, "EXTRA TOOLS & SETTINGS")
 	SettingsWin.Visible = false
 	SettingsWin.Parent = ScreenGui
 
 	local closeSettings = createSecondaryBtn("X", topBar)
-	closeSettings.Size = UDim2.fromOffset(22, 22)
-	closeSettings.Position = UDim2.new(1, -28, 0.5, -11)
+	closeSettings.Size = UDim2.fromOffset(24, 24)
+	closeSettings.Position = UDim2.new(1, -30, 0.5, -12)
 	closeSettings.MouseButton1Click:Connect(function()
 		SettingsWin.Visible = false
 	end)
 
 	local setBody = createInstance("Frame", {
-		Size = UDim2.new(1, -20, 1, -46),
-		Position = UDim2.fromOffset(10, 42),
+		Size = UDim2.new(1, -20, 1, -48),
+		Position = UDim2.fromOffset(10, 44),
 		BackgroundTransparency = 1,
+		ZIndex = 2,
 	}, SettingsWin)
 	createInstance("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, setBody)
 
@@ -1032,14 +1133,18 @@ do
 		local row = createInstance("Frame", {
 			Size = UDim2.new(1, 0, 0, 28),
 			BackgroundColor3 = theme.panel,
+			BackgroundTransparency = 0.12,
 			BorderSizePixel = 0,
 			LayoutOrder = order,
+			ZIndex = 2,
 		}, setBody)
-		addCorner(row, 6)
+		addCorner(row, 8)
+		addStroke(row, theme.line, 1, 0.55)
 		local lbl = createLabel(labelText, 11, theme.txt, fontBold, Enum.TextXAlignment.Left, row)
 		lbl.Size = UDim2.new(1, -60, 1, 0)
 		lbl.Position = UDim2.fromOffset(10, 0)
-		createPillToggle(row, UDim2.new(1, -52, 0.5, -10), initial, cb)
+		lbl.ZIndex = 3
+		createPillToggle(row, UDim2.new(1, -54, 0.5, -10), initial, cb)
 	end
 
 	addSettingToggle(1, "Every Word Mode (Risky)", wordMode, function(v)
@@ -1090,6 +1195,7 @@ do
 		Size = UDim2.new(1, 0, 0, 28),
 		BackgroundTransparency = 1,
 		LayoutOrder = 5,
+		ZIndex = 2,
 	}, setBody)
 	local copyBtn = createSecondaryBtn("COPY LAST CODE", utilRow)
 	copyBtn.Size = UDim2.new(0.5, -3, 1, 0)
@@ -1118,10 +1224,10 @@ do
 			return
 		end
 		if isTouchOnly then
-			SettingsWin.Position = UDim2.new(0.5, -140, 0.5, -130)
+			SettingsWin.Position = UDim2.new(0.5, -141, 0.5, -132)
 		else
 			local pos = Main.Position
-			SettingsWin.Position = UDim2.new(pos.X.Scale, pos.X.Offset - 290, pos.Y.Scale, pos.Y.Offset)
+			SettingsWin.Position = UDim2.new(pos.X.Scale, pos.X.Offset - 292, pos.Y.Scale, pos.Y.Offset)
 		end
 		SettingsWin.Visible = true
 	end)
@@ -1397,43 +1503,4 @@ do
 			if input.KeyCode ~= Enum.KeyCode.Escape then
 				listenKey = input.KeyCode
 			end
-			for _, btn in ipairs(Main:GetDescendants()) do
-				if btn:IsA("TextButton") and btn.Text:find("Key:") then
-					btn.Text = "Key: " .. (listenKey and listenKey.Name or "-")
-					btn.TextColor3 = theme.txt
-				end
-			end
-			updateLog("Keybind set to: " .. (listenKey and listenKey.Name or "None"), theme.gold)
-			return
-		end
-		if gameProcessed then return end
-		if listenKey and input.KeyCode == listenKey then
-			toggleListening(not isListening)
-		end
-		if redeemKey and input.KeyCode == redeemKey then
-			redeemAttempt(testInput.Text)
-		end
-	end)
-
-	if getgenv then
-		getgenv().TracedAnnounce = function(...)
-			handleIncomingMessage(...)
-		end
-		getgenv().TracedStatus = function()
-			return statusLabel.Text
-		end
-		getgenv().StopTraced = function()
-			isSpamming = false
-			isListening = false
-			for _, c in ipairs(connections) do
-				pcall(function() c:Disconnect() end)
-			end
-			connections = {}
-			if ScreenGui then ScreenGui:Destroy() end
-		end
-		getgenv().TracedUnblockEvents = function()
-			if not eventBlocker.ready then return false, eventBlocker.why end
-			return eventBlocker.Unblock()
-		end
-	end
-end
+			for _, btn in
