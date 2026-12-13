@@ -1,5 +1,6 @@
 --[[
-    SAINT CODE-REDEEMER — Complete Merged Script
+    SAINT CODE-REDEEMER — Complete Merged Full Script
+    (Header Banner 1486.png + Falling Snow + Soft Rounded UI + setStatus Fix)
 ]]
 
 local ReplicatedStorage, UserInputService, localPlayer, playerGui, net, RunService, localPlayerRef, playerGuiRef, keyboardEnabled, isTouchOnly
@@ -517,7 +518,7 @@ do
 		}, container)
 
 		local flakes = {}
-		for _ = 1, (flakeCount or 28) do
+		for i = 1, (flakeCount or 28) do
 			local sz = math.random(2, 5)
 			local flake = createInstance("Frame", {
 				Size = UDim2.fromOffset(sz, sz),
@@ -657,7 +658,7 @@ do
 	}, hui)
 
 	-- ========================================================================
-	-- 3. MAIN WINDOW ("Saint Code-Redeemer")
+	-- 3. MAIN WINDOW ("Saint Code-Redeemer" — Banner 1486.png Style)
 	-- ========================================================================
 	mainExpandedHeight = 532
 	Main = createInstance("Frame", {
@@ -678,7 +679,7 @@ do
 		Main.Position = UDim2.new(1, -math.floor(332 * currentScale) - 8, 0.5, -math.floor(mainExpandedHeight * currentScale / 2))
 	end
 
-	-- Header Banner (Banner Petir Emas & Metalik + Overlay Gelap)
+	-- Header Banner (Gold Lightning & Metallic Ribbon 1486.png)
 	local header = createInstance("Frame", {
 		Size = UDim2.new(1, -12, 0, 68),
 		Position = UDim2.fromOffset(6, 6),
@@ -690,7 +691,7 @@ do
 	addCorner(header, 11)
 	addStroke(header, Color3.fromRGB(224, 174, 48), 1.2, 0.35)
 
-	-- Ganti '0' dengan Asset ID Roblox setelah gambar banner di-upload
+	-- Ganti '0' dengan Asset ID Roblox gambar 1486.png setelah di-upload
 	local BANNER_ASSET_ID = "rbxassetid://0"
 
 	createInstance("ImageLabel", {
@@ -700,7 +701,7 @@ do
 		BackgroundTransparency = 1,
 		Image = BANNER_ASSET_ID,
 		ScaleType = Enum.ScaleType.Crop,
-		ImageTransparency = 0.1,
+		ImageTransparency = 0.08,
 		ZIndex = 2,
 	}, header)
 
@@ -833,7 +834,7 @@ do
 			local fps = math.floor(frames / (now - lastCheck) + 0.5)
 			frames = 0
 			lastCheck = now
-			local pingMs = 0
+							local pingMs = 0
 			pcall(function()
 				pingMs = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue() + 0.5)
 			end)
