@@ -1,5 +1,5 @@
 --[[
-    SAINT CODE-REDEEMER — Complete Full Script (Falling Snow & Soft Rounded UI)
+    SAINT CODE-REDEEMER — Complete Merged Script
 ]]
 
 local ReplicatedStorage, UserInputService, localPlayer, playerGui, net, RunService, localPlayerRef, playerGuiRef, keyboardEnabled, isTouchOnly
@@ -8,7 +8,7 @@ local isSpamming, spamThread, spamCount, wordTarget, listenKey, redeemKey, rebin
 local usingFallbackNet, autoListen, spamOnListen, showKeybinds, ignoreSystem, handleIncomingMessage, stripRichText, trimString
 local copyToClipboard, extractWords, extractSingleCode, extractTriggeredCode, findNotifyRemote, fillCodeBox, submitCode, eventBlocker, theme, fontMedium
 local fontBold, fontBlack, createInstance, addCorner, addStroke, tweenObj, createLabel, createWindow, createSecondaryBtn, createPrimaryBtn
-local ScreenGui, Main, statusDot, statusLabel, countLabel, perfLabel, testInput, sendBtn, startBtn, logContainer
+local ScreenGui, Main, statusDot, statusLabel, countLabel, perfLabel, testInput, sendBtn, startBtn, logContainer, setStatus
 local logEntries, updateLog, SettingsWin, configTable
 
 -- ============================================================================
@@ -517,7 +517,7 @@ do
 		}, container)
 
 		local flakes = {}
-		for i = 1, (flakeCount or 28) do
+		for _ = 1, (flakeCount or 28) do
 			local sz = math.random(2, 5)
 			local flake = createInstance("Frame", {
 				Size = UDim2.fromOffset(sz, sz),
@@ -678,34 +678,59 @@ do
 		Main.Position = UDim2.new(1, -math.floor(332 * currentScale) - 8, 0.5, -math.floor(mainExpandedHeight * currentScale / 2))
 	end
 
-	-- Header Banner
+	-- Header Banner (Banner Petir Emas & Metalik + Overlay Gelap)
 	local header = createInstance("Frame", {
-		Size = UDim2.new(1, -12, 0, 66),
+		Size = UDim2.new(1, -12, 0, 68),
 		Position = UDim2.fromOffset(6, 6),
-		BackgroundColor3 = theme.headerTop,
+		BackgroundColor3 = Color3.fromRGB(16, 15, 13),
 		BorderSizePixel = 0,
+		ClipsDescendants = true,
 		ZIndex = 2,
 	}, Main)
 	addCorner(header, 11)
-	addStroke(header, theme.goldDark, 1, 0.65)
-	createInstance("UIGradient", {
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(58, 44, 18)),
-			ColorSequenceKeypoint.new(0.65, Color3.fromRGB(26, 22, 16)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(16, 16, 19)),
-		}),
-		Rotation = 120,
+	addStroke(header, Color3.fromRGB(224, 174, 48), 1.2, 0.35)
+
+	-- Ganti '0' dengan Asset ID Roblox setelah gambar banner di-upload
+	local BANNER_ASSET_ID = "rbxassetid://0"
+
+	createInstance("ImageLabel", {
+		Name = "BannerArt",
+		Size = UDim2.new(1, 0, 1, 0),
+		Position = UDim2.fromOffset(0, 0),
+		BackgroundTransparency = 1,
+		Image = BANNER_ASSET_ID,
+		ScaleType = Enum.ScaleType.Crop,
+		ImageTransparency = 0.1,
+		ZIndex = 2,
 	}, header)
 
-	local mainTitle = createLabel("Saint Code-Redeemer", 16, theme.gold, fontBlack, Enum.TextXAlignment.Left, header)
+	local bannerShade = createInstance("Frame", {
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 12),
+		BackgroundTransparency = 0.35,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+	}, header)
+	createInstance("UIGradient", {
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.25),
+			NumberSequenceKeypoint.new(0.65, 0.55),
+			NumberSequenceKeypoint.new(1, 0.75),
+		}),
+		Rotation = 0,
+	}, bannerShade)
+
+	local mainTitle = createLabel("Saint Code-Redeemer", 16, theme.goldHi, fontBlack, Enum.TextXAlignment.Left, header)
 	mainTitle.Size = UDim2.new(1, -85, 0, 22)
 	mainTitle.Position = UDim2.fromOffset(12, 12)
-	mainTitle.ZIndex = 3
+	mainTitle.ZIndex = 4
+	addStroke(mainTitle, Color3.fromRGB(0, 0, 0), 1, 0.2)
 
-	local subTitle = createLabel("discord.gg/sainthub", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, header)
+	local subTitle = createLabel("discord.gg/sainthub", 11, theme.txt, fontBold, Enum.TextXAlignment.Left, header)
 	subTitle.Size = UDim2.new(1, -85, 0, 16)
 	subTitle.Position = UDim2.fromOffset(12, 36)
-	subTitle.ZIndex = 3
+	subTitle.ZIndex = 4
+	addStroke(subTitle, Color3.fromRGB(0, 0, 0), 1, 0.25)
 
 	local gearBtn = createInstance("TextButton", {
 		Size = UDim2.fromOffset(24, 24),
@@ -714,8 +739,8 @@ do
 		Text = "⚙",
 		Font = fontBold,
 		TextSize = 15,
-		TextColor3 = theme.sub,
-		ZIndex = 3,
+		TextColor3 = theme.txt,
+		ZIndex = 4,
 	}, header)
 
 	local minBtn = createInstance("TextButton", {
@@ -726,21 +751,21 @@ do
 		Font = fontBlack,
 		TextSize = 18,
 		TextColor3 = theme.txt,
-		ZIndex = 3,
+		ZIndex = 4,
 	}, header)
 
 	isMinimized = false
 	minBtn.MouseButton1Click:Connect(function()
 		isMinimized = not isMinimized
 		minBtn.Text = isMinimized and "+" or "-"
-		tweenObj(Main, 0.22, { Size = UDim2.fromOffset(332, isMinimized and 78 or mainExpandedHeight) })
+		tweenObj(Main, 0.22, { Size = UDim2.fromOffset(332, isMinimized and 80 or mainExpandedHeight) })
 	end)
 	makeDraggable(header, Main)
 
 	-- Body Container
 	local body = createInstance("Frame", {
-		Size = UDim2.new(1, -24, 1, -82),
-		Position = UDim2.fromOffset(12, 78),
+		Size = UDim2.new(1, -24, 1, -84),
+		Position = UDim2.fromOffset(12, 80),
 		BackgroundTransparency = 1,
 		ZIndex = 2,
 	}, Main)
@@ -1099,7 +1124,7 @@ do
 	updateLog("discord.gg/sainthub", theme.gold)
 	updateLog("Key: " .. (listenKey and listenKey.Name or "None"), theme.sub)
 
-	local function setStatus(text, stateKind)
+	setStatus = function(text, stateKind)
 		statusLabel.Text = text:upper()
 		local c = stateKind == "ok" and theme.on or stateKind == "err" and theme.off or stateKind == "busy" and theme.gold or theme.sub
 		statusLabel.TextColor3 = c
