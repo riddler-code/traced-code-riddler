@@ -1,6 +1,6 @@
 --[[
-    SAINT CODE-REDEEMER — Complete Merged Full Script
-    (Header Banner 1486.png + Falling Snow + Soft Rounded UI + setStatus Fix)
+    SAINT CODE-REDEEMER — Complete Merged Script
+    Banner Asset ID: rbxassetid://94605005412579
 ]]
 
 local ReplicatedStorage, UserInputService, localPlayer, playerGui, net, RunService, localPlayerRef, playerGuiRef, keyboardEnabled, isTouchOnly
@@ -658,7 +658,7 @@ do
 	}, hui)
 
 	-- ========================================================================
-	-- 3. MAIN WINDOW ("Saint Code-Redeemer" — Banner 1486.png Style)
+	-- 3. MAIN WINDOW ("Saint Code-Redeemer")
 	-- ========================================================================
 	mainExpandedHeight = 532
 	Main = createInstance("Frame", {
@@ -679,7 +679,7 @@ do
 		Main.Position = UDim2.new(1, -math.floor(332 * currentScale) - 8, 0.5, -math.floor(mainExpandedHeight * currentScale / 2))
 	end
 
-	-- Header Banner (Gold Lightning & Metallic Ribbon 1486.png)
+	-- Header Banner (Menggunakan ImageLabel Tanpa Overlay Penghalang)
 	local header = createInstance("Frame", {
 		Size = UDim2.new(1, -12, 0, 68),
 		Position = UDim2.fromOffset(6, 6),
@@ -691,8 +691,7 @@ do
 	addCorner(header, 11)
 	addStroke(header, Color3.fromRGB(224, 174, 48), 1.2, 0.35)
 
-	-- Ganti '0' dengan Asset ID Roblox gambar 1486.png setelah di-upload
-	local BANNER_ASSET_ID = "rbxassetid://0"
+	local BANNER_ASSET_ID = "rbxassetid://94605005412579"
 
 	createInstance("ImageLabel", {
 		Name = "BannerArt",
@@ -701,25 +700,9 @@ do
 		BackgroundTransparency = 1,
 		Image = BANNER_ASSET_ID,
 		ScaleType = Enum.ScaleType.Crop,
-		ImageTransparency = 0.08,
+		ImageTransparency = 0,
 		ZIndex = 2,
 	}, header)
-
-	local bannerShade = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 1, 0),
-		BackgroundColor3 = Color3.fromRGB(10, 10, 12),
-		BackgroundTransparency = 0.35,
-		BorderSizePixel = 0,
-		ZIndex = 2,
-	}, header)
-	createInstance("UIGradient", {
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.25),
-			NumberSequenceKeypoint.new(0.65, 0.55),
-			NumberSequenceKeypoint.new(1, 0.75),
-		}),
-		Rotation = 0,
-	}, bannerShade)
 
 	local mainTitle = createLabel("Saint Code-Redeemer", 16, theme.goldHi, fontBlack, Enum.TextXAlignment.Left, header)
 	mainTitle.Size = UDim2.new(1, -85, 0, 22)
@@ -740,7 +723,7 @@ do
 		Text = "⚙",
 		Font = fontBold,
 		TextSize = 15,
-		TextColor3 = theme.txt,
+		TextColor3 = theme.sub,
 		ZIndex = 4,
 	}, header)
 
@@ -759,14 +742,14 @@ do
 	minBtn.MouseButton1Click:Connect(function()
 		isMinimized = not isMinimized
 		minBtn.Text = isMinimized and "+" or "-"
-		tweenObj(Main, 0.22, { Size = UDim2.fromOffset(332, isMinimized and 80 or mainExpandedHeight) })
+		tweenObj(Main, 0.22, { Size = UDim2.fromOffset(332, isMinimized and 78 or mainExpandedHeight) })
 	end)
 	makeDraggable(header, Main)
 
 	-- Body Container
 	local body = createInstance("Frame", {
-		Size = UDim2.new(1, -24, 1, -84),
-		Position = UDim2.fromOffset(12, 80),
+		Size = UDim2.new(1, -24, 1, -82),
+		Position = UDim2.fromOffset(12, 78),
 		BackgroundTransparency = 1,
 		ZIndex = 2,
 	}, Main)
@@ -834,7 +817,7 @@ do
 			local fps = math.floor(frames / (now - lastCheck) + 0.5)
 			frames = 0
 			lastCheck = now
-							local pingMs = 0
+			local pingMs = 0
 			pcall(function()
 				pingMs = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue() + 0.5)
 			end)
