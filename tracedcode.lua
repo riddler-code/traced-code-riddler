@@ -1,5 +1,5 @@
 --[[
-    SAINT CODE-REDEEMER — Falling Snow Background & Soft Rounded UI
+    SAINT CODE-REDEEMER — Complete Full Script (Falling Snow & Soft Rounded UI)
 ]]
 
 local ReplicatedStorage, UserInputService, localPlayer, playerGui, net, RunService, localPlayerRef, playerGuiRef, keyboardEnabled, isTouchOnly
@@ -657,7 +657,7 @@ do
 	}, hui)
 
 	-- ========================================================================
-	-- 3. MAIN WINDOW ("Saint Code-Redeemer" — Video & Image Style)
+	-- 3. MAIN WINDOW ("Saint Code-Redeemer")
 	-- ========================================================================
 	mainExpandedHeight = 532
 	Main = createInstance("Frame", {
@@ -678,7 +678,7 @@ do
 		Main.Position = UDim2.new(1, -math.floor(332 * currentScale) - 8, 0.5, -math.floor(mainExpandedHeight * currentScale / 2))
 	end
 
-	-- Header Banner (Saint Code-Redeemer + discord.gg/sainthub)
+	-- Header Banner
 	local header = createInstance("Frame", {
 		Size = UDim2.new(1, -12, 0, 66),
 		Position = UDim2.fromOffset(6, 6),
@@ -749,7 +749,7 @@ do
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, body)
 
-	-- Row 1: Status Bar (● IDLE + 0/4)
+	-- Row 1: Status Bar
 	local statusRow = createInstance("Frame", {
 		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
@@ -1503,7 +1503,7 @@ do
 			if input.KeyCode ~= Enum.KeyCode.Escape then
 				listenKey = input.KeyCode
 			end
-						for _, btn in ipairs(Main:GetDescendants()) do
+			for _, btn in ipairs(Main:GetDescendants()) do
 				if btn:IsA("TextButton") and btn.Text:find("Key:") then
 					btn.Text = "Key: " .. (listenKey and listenKey.Name or "-")
 					btn.TextColor3 = theme.txt
