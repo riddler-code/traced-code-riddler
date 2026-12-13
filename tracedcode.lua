@@ -1,5 +1,5 @@
 --[[
-    SAINT CODE-REDEEMER — Complete Merged Script
+    SAINT CODE-REDEEMER — Complete Merged Script (Wide Layout)
     Banner Asset ID: rbxassetid://129723385739097
 ]]
 
@@ -16,7 +16,7 @@ local logEntries, updateLog, SettingsWin, configTable
 -- 1. SERVICES, CONFIGURATION & CORE PARSER / REDEEMER UTILITIES
 -- ============================================================================
 do
-	local isMinimized, mainExpandedHeight, antiRagdollData
+	local isMinimized, mainWidth, mainExpandedHeight, antiRagdollData
 
 	local cloneref_ = cloneref or function(obj) return obj end
 	local Players = cloneref_(game:GetService("Players"))
@@ -504,6 +504,7 @@ do
 			TextColor3 = col or theme.txt,
 			TextXAlignment = align or Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Center,
+			TextTruncate = Enum.TextTruncate.AtEnd,
 			BorderSizePixel = 0,
 		}, parent)
 	end
@@ -660,13 +661,14 @@ do
 	}, hui)
 
 	-- ========================================================================
-	-- 3. MAIN WINDOW ("Saint Code-Redeemer")
+	-- 3. MAIN WINDOW ("Saint Code-Redeemer" — Wide Half-Screen Layout)
 	-- ========================================================================
-	mainExpandedHeight = 532
+	mainWidth = 460
+	mainExpandedHeight = 470
 	Main = createInstance("Frame", {
 		Name = "Main",
-		Size = UDim2.fromOffset(332, mainExpandedHeight),
-		Position = UDim2.new(1, -352, 0.5, -266),
+		Size = UDim2.fromOffset(mainWidth, mainExpandedHeight),
+		Position = UDim2.new(0.03, 0, 0.24, 0),
 		BackgroundColor3 = theme.bg,
 		BorderSizePixel = 0,
 		Active = true,
@@ -678,7 +680,7 @@ do
 
 	if isTouchOnly then
 		createInstance("UIScale", { Name = "WinScale", Scale = currentScale }, Main)
-		Main.Position = UDim2.new(1, -math.floor(332 * currentScale) - 8, 0.5, -math.floor(mainExpandedHeight * currentScale / 2))
+		Main.Position = UDim2.new(0.03, 0, 0.22, 0)
 	end
 
 	-- Header Banner (Menggunakan ImageLabel Tanpa Overlay Penghalang)
@@ -744,7 +746,7 @@ do
 	minBtn.MouseButton1Click:Connect(function()
 		isMinimized = not isMinimized
 		minBtn.Text = isMinimized and "+" or "-"
-		tweenObj(Main, 0.22, { Size = UDim2.fromOffset(332, isMinimized and 78 or mainExpandedHeight) })
+		tweenObj(Main, 0.22, { Size = UDim2.fromOffset(mainWidth, isMinimized and 78 or mainExpandedHeight) })
 	end)
 	makeDraggable(header, Main)
 
@@ -756,13 +758,13 @@ do
 		ZIndex = 2,
 	}, Main)
 	createInstance("UIListLayout", {
-		Padding = UDim.new(0, 7),
+		Padding = UDim.new(0, 6),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, body)
 
 	-- Row 1: Status Bar
 	local statusRow = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 22),
+		Size = UDim2.new(1, 0, 0, 20),
 		BackgroundTransparency = 1,
 		LayoutOrder = 1,
 		ZIndex = 2,
@@ -782,13 +784,13 @@ do
 	statusLabel.ZIndex = 3
 
 	countLabel = createLabel("0/" .. tostring(wordTarget), 11, theme.sub, fontBold, Enum.TextXAlignment.Right, statusRow)
-	countLabel.Size = UDim2.fromOffset(45, 22)
+	countLabel.Size = UDim2.fromOffset(45, 20)
 	countLabel.Position = UDim2.new(1, -47, 0, 0)
 	countLabel.ZIndex = 3
 
 	-- Row 2: Ping / FPS Box
 	local pingBox = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 28),
+		Size = UDim2.new(1, 0, 0, 26),
 		BackgroundColor3 = theme.panel,
 		BackgroundTransparency = 0.12,
 		BorderSizePixel = 0,
@@ -857,22 +859,22 @@ do
 
 	-- Row 3: Auto Redeem | Auto Listen
 	local gridRow1 = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 24),
+		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		LayoutOrder = 3,
 		ZIndex = 2,
 	}, body)
 	local l1 = createLabel("Auto Redeem:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow1)
-	l1.Size = UDim2.new(0, 82, 1, 0)
+	l1.Size = UDim2.new(0, 88, 1, 0)
 	l1.ZIndex = 3
-	createPillToggle(gridRow1, UDim2.new(0, 84, 0.5, -10), autoRedeem, function(v)
+	createPillToggle(gridRow1, UDim2.new(0, 92, 0.5, -10), autoRedeem, function(v)
 		autoRedeem = v
 		_G.__RdmCfgSet("autoRedeem", v)
 	end)
 
 	local l2 = createLabel("Auto Listen:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow1)
-	l2.Size = UDim2.new(0, 82, 1, 0)
-	l2.Position = UDim2.new(0, 146, 0, 0)
+	l2.Size = UDim2.new(0, 88, 1, 0)
+	l2.Position = UDim2.new(0.52, 0, 0, 0)
 	l2.ZIndex = 3
 	createPillToggle(gridRow1, UDim2.new(1, -48, 0.5, -10), autoListen, function(v)
 		autoListen = v
@@ -881,7 +883,7 @@ do
 
 	-- Row 4: Keybind | Auto Type
 	local gridRow2 = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 24),
+		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		LayoutOrder = 4,
 		ZIndex = 2,
@@ -891,8 +893,8 @@ do
 	l3.ZIndex = 3
 
 	local keyBindBtn = createInstance("TextButton", {
-		Size = UDim2.fromOffset(74, 20),
-		Position = UDim2.new(0, 58, 0.5, -10),
+		Size = UDim2.fromOffset(82, 20),
+		Position = UDim2.new(0, 60, 0.5, -10),
 		BackgroundTransparency = 1,
 		Text = "Key: " .. (listenKey and listenKey.Name or "-"),
 		Font = fontBlack,
@@ -908,8 +910,8 @@ do
 	end)
 
 	local l4 = createLabel("Auto Type:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow2)
-	l4.Size = UDim2.new(0, 82, 1, 0)
-	l4.Position = UDim2.new(0, 146, 0, 0)
+	l4.Size = UDim2.new(0, 88, 1, 0)
+	l4.Position = UDim2.new(0.52, 0, 0, 0)
 	l4.ZIndex = 3
 	createPillToggle(gridRow2, UDim2.new(1, -48, 0.5, -10), autoType, function(v)
 		autoType = v
@@ -918,18 +920,18 @@ do
 
 	-- Row 5: Submit After (- 4 +) | Manual Mode
 	local gridRow3 = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 24),
+		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		LayoutOrder = 5,
 		ZIndex = 2,
 	}, body)
 	local l5 = createLabel("Submit After:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow3)
-	l5.Size = UDim2.new(0, 76, 1, 0)
+	l5.Size = UDim2.new(0, 82, 1, 0)
 	l5.ZIndex = 3
 
 	local minusBtn = createInstance("TextButton", {
 		Size = UDim2.fromOffset(18, 20),
-		Position = UDim2.new(0, 78, 0.5, -10),
+		Position = UDim2.new(0, 84, 0.5, -10),
 		BackgroundTransparency = 1,
 		Text = "-",
 		Font = fontBlack,
@@ -940,12 +942,12 @@ do
 
 	local wordValLbl = createLabel(tostring(wordTarget), 11, theme.txt, fontBlack, Enum.TextXAlignment.Center, gridRow3)
 	wordValLbl.Size = UDim2.fromOffset(18, 20)
-	wordValLbl.Position = UDim2.new(0, 96, 0.5, -10)
+	wordValLbl.Position = UDim2.new(0, 102, 0.5, -10)
 	wordValLbl.ZIndex = 3
 
 	local plusBtn = createInstance("TextButton", {
 		Size = UDim2.fromOffset(18, 20),
-		Position = UDim2.new(0, 114, 0.5, -10),
+		Position = UDim2.new(0, 120, 0.5, -10),
 		BackgroundTransparency = 1,
 		Text = "+",
 		Font = fontBlack,
@@ -964,8 +966,8 @@ do
 	plusBtn.MouseButton1Click:Connect(function() setWordTarget(wordTarget + 1) end)
 
 	local l6 = createLabel("Manual Mode:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, gridRow3)
-	l6.Size = UDim2.new(0, 82, 1, 0)
-	l6.Position = UDim2.new(0, 146, 0, 0)
+	l6.Size = UDim2.new(0, 88, 1, 0)
+	l6.Position = UDim2.new(0.52, 0, 0, 0)
 	l6.ZIndex = 3
 	createPillToggle(gridRow3, UDim2.new(1, -48, 0.5, -10), manualMode, function(v)
 		manualMode = v
@@ -975,18 +977,18 @@ do
 
 	-- Row 6: Test / Code Input + SEND Button
 	local testRow = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 30),
+		Size = UDim2.new(1, 0, 0, 28),
 		BackgroundTransparency = 1,
 		LayoutOrder = 6,
 		ZIndex = 2,
 	}, body)
 	local testLbl = createLabel("Test:", 11, theme.sub, fontBold, Enum.TextXAlignment.Left, testRow)
-	testLbl.Size = UDim2.new(0, 36, 1, 0)
+	testLbl.Size = UDim2.new(0, 38, 1, 0)
 	testLbl.ZIndex = 3
 
 	testInput = createInstance("TextBox", {
-		Size = UDim2.new(1, -110, 1, 0),
-		Position = UDim2.fromOffset(38, 0),
+		Size = UDim2.new(1, -114, 1, 0),
+		Position = UDim2.fromOffset(40, 0),
 		BackgroundColor3 = theme.input,
 		BackgroundTransparency = 0.1,
 		Text = "",
@@ -1005,13 +1007,13 @@ do
 	createInstance("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, testInput)
 
 	sendBtn = createPrimaryBtn("SEND", testRow)
-	sendBtn.Size = UDim2.fromOffset(66, 30)
-	sendBtn.Position = UDim2.new(1, -66, 0, 0)
+	sendBtn.Size = UDim2.fromOffset(68, 28)
+	sendBtn.Position = UDim2.new(1, -68, 0, 0)
 	sendBtn.TextSize = 11
 
 	-- Row 7: Spam on Listen
 	local gridRow4 = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 24),
+		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		LayoutOrder = 7,
 		ZIndex = 2,
@@ -1026,7 +1028,7 @@ do
 
 	-- Row 8: Block Game Events
 	local gridRow5 = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 24),
+		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		LayoutOrder = 8,
 		ZIndex = 2,
@@ -1050,13 +1052,13 @@ do
 
 	-- Row 9: START / STOP Button
 	startBtn = createPrimaryBtn("START", body)
-	startBtn.Size = UDim2.new(1, 0, 0, 36)
+	startBtn.Size = UDim2.new(1, 0, 0, 32),
 	startBtn.LayoutOrder = 9
 	startBtn.TextSize = 13
 
 	-- Row 10: LOG Terminal Panel
 	local logBox = createInstance("Frame", {
-		Size = UDim2.new(1, 0, 0, 128),
+		Size = UDim2.new(1, 0, 0, 96),
 		BackgroundColor3 = theme.logBg,
 		BackgroundTransparency = 0.15,
 		BorderSizePixel = 0,
@@ -1539,7 +1541,7 @@ do
 			table.clear(connections)
 			if ScreenGui then
 				pcall(function() ScreenGui:Destroy() end)
-							end
+			end
 			if SettingsWin then
 				pcall(function() SettingsWin:Destroy() end)
 			end
