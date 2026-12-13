@@ -1052,7 +1052,7 @@ do
 
 	-- Row 9: START / STOP Button
 	startBtn = createPrimaryBtn("START", body)
-	startBtn.Size = UDim2.new(1, 0, 0, 32),
+	startBtn.Size = UDim2.new(1, 0, 0, 32)
 	startBtn.LayoutOrder = 9
 	startBtn.TextSize = 13
 
@@ -1504,47 +1504,4 @@ do
 			end
 		end)
 		usingFallbackNet = hooked > 0
-		updateLog(usingFallbackNet and "webhook: fallback net armed" or "webhook: notify remote not found", usingFallbackNet and theme.gold or theme.off)
-	end
-
-	connections[#connections + 1] = UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		if input.UserInputType ~= Enum.UserInputType.Keyboard and input.UserInputType ~= Enum.UserInputType.Gamepad1 then
-			return
-		end
-		if rebindingTarget == "listen" then
-			rebindingTarget = nil
-			if input.KeyCode ~= Enum.KeyCode.Escape then
-				listenKey = input.KeyCode
-			end
-			for _, btn in ipairs(Main:GetDescendants()) do
-				if btn:IsA("TextButton") and btn.Text:find("Key:") then
-					btn.Text = "Key: " .. (listenKey and listenKey.Name or "-")
-					btn.TextColor3 = theme.txt
-				end
-			end
-			updateLog("Keybind set to: " .. (listenKey and listenKey.Name or "None"), theme.gold)
-			return
-		end
-		if gameProcessed then return end
-		if listenKey and input.KeyCode == listenKey then
-			toggleListening(not isListening)
-		end
-	end)
-
-	if getgenv then
-		getgenv().StopTraced = function()
-			isListening = false
-			isSpamming = false
-			for _, c in ipairs(connections) do
-				pcall(function() c:Disconnect() end)
-			end
-			table.clear(connections)
-			if ScreenGui then
-				pcall(function() ScreenGui:Destroy() end)
-			end
-			if SettingsWin then
-				pcall(function() SettingsWin:Destroy() end)
-			end
-		end
-	end
-end
+		updateLog(
