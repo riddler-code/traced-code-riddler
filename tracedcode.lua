@@ -1503,4 +1503,43 @@ do
 			if input.KeyCode ~= Enum.KeyCode.Escape then
 				listenKey = input.KeyCode
 			end
-			for _, btn in
+						for _, btn in ipairs(Main:GetDescendants()) do
+				if btn:IsA("TextButton") and btn.Text:find("Key:") then
+					btn.Text = "Key: " .. (listenKey and listenKey.Name or "-")
+					btn.TextColor3 = theme.txt
+				end
+			end
+			updateLog("Keybind set to: " .. (listenKey and listenKey.Name or "None"), theme.gold)
+			return
+		end
+		if gameProcessed then return end
+		if listenKey and input.KeyCode == listenKey then
+			toggleListening(not isListening)
+		end
+		if redeemKey and input.KeyCode == redeemKey then
+			redeemAttempt(testInput.Text)
+		end
+	end)
+
+	if getgenv then
+		getgenv().TracedAnnounce = function(...)
+			handleIncomingMessage(...)
+		end
+		getgenv().TracedStatus = function()
+			return statusLabel.Text
+		end
+		getgenv().StopTraced = function()
+			isSpamming = false
+			isListening = false
+			for _, c in ipairs(connections) do
+				pcall(function() c:Disconnect() end)
+			end
+			connections = {}
+			if ScreenGui then ScreenGui:Destroy() end
+		end
+		getgenv().TracedUnblockEvents = function()
+			if not eventBlocker.ready then return false, eventBlocker.why end
+			return eventBlocker.Unblock()
+		end
+	end
+end
